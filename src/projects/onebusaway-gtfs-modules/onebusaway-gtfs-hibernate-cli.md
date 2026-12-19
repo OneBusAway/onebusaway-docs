@@ -27,7 +27,7 @@ layout: page
 
   You'll need a Java 11 runtime installed to run the client.  To run the application:
 
-```
+```bash
 java -classpath onebusaway-gtfs-hiberante-cli.jar:your-database-jdbc.jar \
  org.onebusaway.gtfs.GtfsDatabaseLoaderMain \
  --driverClass=... \

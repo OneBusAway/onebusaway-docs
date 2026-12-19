@@ -56,7 +56,7 @@ Here we dedicate a Tomcat Server instance to the onebusaway-admin-webapp to prov
 Go to https://downloads.apache.org/tomcat/tomcat-8/ and find the latest version of Tomcat 8.5.  For this example its 8.5.75
 In a bash terminal:
 
-```
+```bash
 mkdir ~/tomcat
 cd ~/tomcat
 wget https://www.apache.org/dist/tomcat/tomcat-8/v8.5.75/bin/apache-tomcat-8.5.75.zip
@@ -118,7 +118,7 @@ Then execute the following steps:
 Here we dedicate another tomcat instance to the UI tier.
 
 In a new bash terminal:
-```
+```bash
 cd ~/tomcat
 mkdir app
 cd app
@@ -134,7 +134,7 @@ chmod 755 catalina.sh
 ```
 
 Validate the api deployed correctly:
-```
+```bash
 wget -O - http://localhost:8080/onebusaway-api-webapp/api/where/config.json?key=OBA
 ```
 

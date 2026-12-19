@@ -21,7 +21,7 @@ Note that there is a [OneBusAway Docker](https://github.com/OneBusAway/onebusawa
 
 * Build the project
 
-```
+```bash
 // example commands to follow
 // this will be from onebusaway repo shortly -- still some issues to sort out
 $ git clone git@github.com:OneBusAway/onebusaway-application-modules.git
@@ -31,14 +31,14 @@ $ mvn clean install
 * Build a Transit Data Federated Bundle using the same version of onebusaway-transit-data-builder as onebusaway-enterprise-acta-webapp.  See https://github.com/OneBusAway/onebusaway-application-modules/wiki/Developer-Guide#building-a-transit-data-bundle and https://github.com/OneBusAway/onebusaway-application-modules/wiki/Transit-Data-Bundle-Guide for details on building bundles.
 * deploy onebusaway-transit-data-federation-webapp to tomcat
 
-```
+```bash
 $ sudo mkdir /var/lib/tomcat6/webapps/onebusaway-transit-data-federation-webapp && sudo unzip onebusaway-transit-data-federation-webapp/target/onebusaway-transit-data-federation-webapp.war -d /var/lib/tomcat6/webapps/onebusaway-transit-data-federation-webapp
 ```
 
 * Make sure you've added the `data-sources.xml` files to the webapps - see the [v1.x config guide](https://github.com/OneBusAway/onebusaway-application-modules/wiki/Developer-Guide#configuring-onebusaway-transit-data-federation-webapp) for the steps, and the data-sources.xml files in the [Docker repo](https://github.com/OneBusAway/onebusaway-docker/tree/main/oba/config) for v2.0 examples.
 * edit `data-sources.xml` in `onebusaway-enterprise-acta-webapp` to reflect your data sources
 
-```
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:context="http://www.springframework.org/schema/context" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation=" http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-2.5.xsd http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-2.5.xsd">
   <bean id="dataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
@@ -83,13 +83,13 @@ $ sudo mkdir /var/lib/tomcat6/webapps/onebusaway-transit-data-federation-webapp 
 * verify deployment:  go to [http://localhost:8080/onebusaway-transit-data-federation-webapp/](http://localhost:8080/onebusaway-transit-data-federation-webapp/)  and ensure the index page comes up.
 * deploy onebusaway-application-webapp to tomcat
 
-```
+```bash
 $ sudo mkdir /var/lib/tomcat7/webapps/onebusaway-api-webapp && sudo unzip  onebusaway-api-webapp/target/onebusaway-api-webapp.war -d /var/lib/tomcat7/webapps/onebusaway-api-webapp
 ```
 
 * edit data-sources to reflect the path to above
 
-```
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:context="http://www.springframework.org/schema/context" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="         http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-2.5.xsd         http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-2.5.xsd">
   <!-- Specify our transit data source -->
@@ -143,13 +143,13 @@ $ sudo mkdir /var/lib/tomcat7/webapps/onebusaway-api-webapp && sudo unzip  onebu
 * verify deployment:  go to [http://localhost:8080/onebusaway-api-webapp/api/where/config.json?key=TEST](http://localhost:8080/onebusaway-api-webapp/api/where/config.json?key=TEST) and ensure the api returns with valid JSON
 * deploy onebusaway-enterprise-acta-webapp to tomcat
 
-```
+```bash
 $ sudo mkdir /var/lib/tomcat7/webapps/ROOT && sudo unzip  onebusaway-enterprise-acta-webapp/target/onebusaway-enterprise-acta-webapp.war -d /var/lib/tomcat7/webapps/ROOT
 ```
 
 * edit data-sources to reflect the path above and any additional configuration (geocoders, service area, etc)
 
-```
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:aop="http://www.springframework.org/schema/aop" xmlns:context="http://www.springframework.org/schema/context" xmlns:jee="http://www.springframework.org/schema/jee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd         http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd         http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.0.xsd         http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-3.0.xsd">
   <bean id="transitDataService" class="org.springframework.remoting.caucho.HessianProxyFactoryBean">

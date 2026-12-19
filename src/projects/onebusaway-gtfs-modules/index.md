@@ -26,7 +26,7 @@ layout: page
 
   The library is available as a Maven module.  Simply add the following dependencies:
 
-```
+```xml
 <dependencies>
     <!-- Core GTFS Library -->
     <dependency>
@@ -71,7 +71,7 @@ The `gtfs-data-out.zip` file will be in the `/path/to/local/data/directory` dire
 
 Let's introduce basic code for reading a GTFS feed and handling the resulting entities:
 
-```
+```java
 public class GtfsReaderExampleMain {
 
   public static void main(String[] args) throws IOException {
@@ -126,7 +126,7 @@ public class GtfsReaderExampleMain {
 
 ### Basic Writing
 
-```
+```java
 public class GtfsWriterExampleMain {
 
   public static void main(String[] args) throws IOException {
@@ -164,7 +164,7 @@ a GTFS feed into a database and querying the resulting entities.
 
   The sample code has been summarized for length and clarity:
 
-```
+```java
 public class GtfsHibernateReaderExampleMain {
 
   public static void main(String[] args) throws IOException {
@@ -227,7 +227,7 @@ onebusaway-gtfs-hibernate/src/test/resources/org/onebusaway/gtfs/examples/hibern
 
 The contents look like:
 
-```
+```xml
 <?xml version='1.0' encoding='utf-8'?>
 <hibernate-configuration>
     <session-factory>
@@ -261,7 +261,7 @@ stop_id,stop_name,stop_lat,stop_lon,extra_stop_info
   The `extra_stop_info` field isn't included in the the [Stop](./apidocs/org/onebusaway/gtfs/model/Stop.html) data
 model by default.  So instead, we define a special `StopExtension` Java bean type with the new field:
 
-```
+```java
 public static class StopExtension {
   @CsvField(optional = true)
   private String extraStopInfo;
@@ -273,7 +273,7 @@ public static class StopExtension {
 
   We can now register our class as an extension of the default stop data model:
 
-```
+```java
 DefaultEntitySchemaFactory factory = GtfsEntitySchemaFactory.createEntitySchemaFactory();
 factory.addExtension(Stop.class, StopExtension.class);
     
@@ -284,7 +284,7 @@ reader.setEntitySchemaFactory(factory);
   Now when you read your GTFS feed with the `GtfsReader` instance, `StopExtension` objects
 will automatically be created, populated, and attached to stops as they are read:
 
-```
+```java
 Stop stop = dao.getStopForId(...);
 StopExtension extension = stop.getExtension(StopExtension.class);
 System.out.println(extension.getExtraStopInfo());

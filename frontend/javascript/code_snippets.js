@@ -1,7 +1,39 @@
 import JSONEditor from "jsoneditor";
 
+const LANGUAGE_NAMES = {
+  bash: 'Bash',
+  java: 'Java',
+  json: 'JSON',
+  objc: 'Objective-C',
+  ruby: 'Ruby',
+  swift: 'Swift',
+  xml: 'XML',
+};
+
+const COPY_ICON = `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const COPIED_ICON = `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
+// Returns the language the author wrote on the code block, or null. Never use
+// the language hljs detects: it is often wrong, especially for shell commands.
+function authoredLanguage(block) {
+  // Kramdown puts the class on a wrapper <div> for fenced blocks. Hand-written
+  // HTML has it on the <code> itself.
+  const element = block.closest('[class*="language-"]');
+  return element?.className.match(/(?:^|\s)language-(\S+)/)?.[1] ?? null;
+}
+
 export function enableCodeHighlighting() {
-  document.querySelectorAll('pre code').forEach(block => block.textContent = block.textContent.trim());
+  document.querySelectorAll('pre code').forEach(block => {
+    block.textContent = block.textContent.trim();
+
+    // hljs doesn't look at the wrapper <div>, so tell it the language here.
+    // This must run before highlighting, which adds its own language class.
+    const language = authoredLanguage(block);
+    if (language) {
+      block.dataset.language = language;
+      block.classList.add(`language-${language}`);
+    }
+  });
   hljs.highlightAll();
 }
 
@@ -45,50 +77,63 @@ export function copyHeadingDirectLinks() {
 }
 
 export function insertCodeSnippetCopyButtons() {
-  const codeBlocks = document.querySelectorAll('pre code');
-  codeBlocks.forEach(function (block) {
+  document.querySelectorAll('pre code').forEach(block => {
     const pre = block.parentNode;
-    const copyButton = document.createElement('button');
-    const svgIcon = `<svg width="18px" height="18px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M6 11C6 8.17157 6 6.75736 6.87868 5.87868C7.75736 5 9.17157 5 12 5H15C17.8284 5 19.2426 5 20.1213 5.87868C21 6.75736 21 8.17157 21 11V16C21 18.8284 21 20.2426 20.1213 21.1213C19.2426 22 17.8284 22 15 22H12C9.17157 22 7.75736 22 6.87868 21.1213C6 20.2426 6 18.8284 6 16V11Z" stroke="var(--tw-prose-code)" stroke-width="1.5"/>
-    <path d="M6 19C4.34315 19 3 17.6569 3 16V10C3 6.22876 3 4.34315 4.17157 3.17157C5.34315 2 7.22876 2 11 2H15C16.6569 2 18 3.34315 18 5" stroke="var(--tw-prose-code)" stroke-width="1.5"/>
-    </svg>`
 
-    copyButton.innerHTML = svgIcon;
-    copyButton.classList.add('copy-button');
-    copyButton.setAttribute('title', 'Copy Code Snippet');
-    pre.appendChild(copyButton);
-    pre.style.position = 'relative';
-    copyButton.style.position = 'absolute';
-    copyButton.style.right = '7px';
-    copyButton.style.top = '10px';
-    copyButton.style.zIndex = '1';
-    copyButton.style.border = '1px solid var(--tw-prose-code-bg)'; // Add border style
-    copyButton.style.padding = '10px';
-    copyButton.style.backdropFilter = 'blur(20px)';
-    copyButton.style.cursor = 'pointer';
-    copyButton.style.fontSize = '14px';
-    copyButton.style.borderRadius='10px';
-    copyButton.style.boxShadow= 'inset 0 0 0 1.5px var(--tw-prose-code-ring)';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    const header = document.createElement('div');
+    header.className = 'code-block-header';
 
-    copyButton.addEventListener('click', function () {
-      const contentToCopy = block.innerText;
-      const tempTextarea = document.createElement('textarea');
-      tempTextarea.value = contentToCopy;
-      document.body.appendChild(tempTextarea);
-      tempTextarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempTextarea);
-      const copiedIcon = `<svg width="16px" height="16px" viewBox="0 -0.5 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M5.5 12.5L10.167 17L19.5 8" stroke="#22b322" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-       fill="#B4B4B8"/>
-      </svg>`;
-      copyButton.innerHTML = copiedIcon;
-      setTimeout(function () {
-        copyButton.innerHTML = svgIcon;
-      }, 2000);
-    });
+    const label = document.createElement('span');
+    const language = block.dataset.language;
+    if (language) {
+      label.textContent = LANGUAGE_NAMES[language] ?? language;
+    }
+
+    header.append(label, createCopyButton(block));
+    pre.replaceWith(wrapper);
+    wrapper.append(header, pre);
   });
+}
+
+function createCopyButton(block) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'copy-button';
+
+  const icon = document.createElement('span');
+  const text = document.createElement('span');
+  text.setAttribute('aria-live', 'polite');
+  button.append(icon, text);
+
+  const show = (iconMarkup, message) => {
+    icon.innerHTML = iconMarkup;
+    text.textContent = message;
+  };
+  show(COPY_ICON, 'Copy');
+
+  let resetTimer;
+  button.addEventListener('click', async () => {
+    let copied = true;
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+    } catch (error) {
+      console.error('Failed to copy code snippet:', error);
+      copied = false;
+    }
+
+    button.classList.toggle('copied', copied);
+    show(copied ? COPIED_ICON : COPY_ICON, copied ? 'Copied' : 'Copy failed');
+
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      button.classList.remove('copied');
+      show(COPY_ICON, 'Copy');
+    }, 2000);
+  });
+
+  return button;
 }
 
 export function initializeJSONEditor() {

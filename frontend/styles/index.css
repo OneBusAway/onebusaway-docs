@@ -62,6 +62,31 @@ pre.highlight {
   padding: 0!important;
 }
 
+.code-block {
+  @apply my-6 overflow-hidden rounded-lg border border-zinc-300 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800;
+}
+
+.code-block-header {
+  @apply flex items-center justify-between border-b border-zinc-300 py-1 pl-4 pr-2 text-2xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300;
+}
+
+.code-block pre {
+  @apply m-0;
+}
+
+/* The wrapper draws the border, so drop the one .prose puts on <code>. */
+.code-block pre code {
+  @apply rounded-none shadow-none;
+}
+
+.copy-button {
+  @apply flex items-center gap-1.5 rounded-md px-2 py-1 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:hover:bg-zinc-700 dark:hover:text-white;
+}
+
+.copy-button.copied {
+  @apply text-emerald-700 dark:text-emerald-400;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }

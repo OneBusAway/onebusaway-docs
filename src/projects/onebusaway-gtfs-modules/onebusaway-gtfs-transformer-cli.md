@@ -57,7 +57,7 @@ Select the largest jar file from the version you would like to use, for example 
 
 To run the application:
 
-```
+```bash
 java -jar onebusaway-gtfs-transformer-cli.jar [-args] input_gtfs_path ... output_gtfs_path
 ```
 
@@ -78,7 +78,7 @@ if you are running the Oracle or OpenJDK can also increase performance.
 
 Transforms are specified as snippets of example.  A simple example to remove a stop might look like:
 
-```
+```json
 {"op":"remove","match":{"file":"stops.txt","stop_name":"Stop NameP"}}
 ```
 
@@ -108,7 +108,7 @@ We provide a number of configurable transformations out-of-the-box that can do s
 updating, retaining, and removing GTFS entities.  Many of the transforms accept a "`match`" term that controls how the
 rule matches against entities:
 
-```
+```json
 {"op":..., "match":{"file":"routes.txt", "route_short_name":"574"}}
 ```
 
@@ -124,7 +124,7 @@ each file name in the GTFS specification.  For example, the snippet above will m
 
   Property matching also supports regular expressions that allow you to match  property values conforming to a regexp pattern. For example, the snippet below will match any entry in `stops.txt` with a `stop_id` starting with `de:08`.
 
-```
+```json
 {"op":..., "match":{"file":"stops.txt", "stop_id":"m/^de:08.*/"}}
 ```
 
@@ -133,7 +133,7 @@ each file name in the GTFS specification.  For example, the snippet above will m
   Property matching also supports compound property expressions that allow you to match across GTFS relational
 references.  Let's look at a simple example:
 
-```
+```json
 {"op":..., "match":{"file":"trips.txt", "route.route_short_name":"10"}}
 ```
 
@@ -141,7 +141,7 @@ Here the special `routes` property references the route entry associated with ea
 the properties of the route.  You can even chain references, like `route.agency` to match against the agency
 associated  with the trip.  Here is the full list of supported compound property references:
 
-```
+```json
 {"op":..., "match":{"file":"routes.txt", "agency.name":"Metro"}}
 {"op":..., "match":{"file":"trips.txt", "route.route_short_name":"10"}}
 {"op":..., "match":{"file":"stop_times.txt", "stop.stop_id":"153"}}
@@ -158,7 +158,7 @@ associated  with the trip.  Here is the full list of supported compound property
   The compound property expressions shown above are all for 1-to-1 relations, but matching also supports a limited
 form of multi-value matching for 1-to-N relations.  Let's look at a simple example:
 
-```
+```json
 {"op":..., "match":{"file":"routes.txt", "any(trips.trip_headsign)":"Downtown"}}
 ```
 
@@ -166,7 +166,7 @@ Notice the addition of `any(...)` around the property name.  Here we are using a
 expands to include all trips associated with each route.  Now, if *any* trip belonging to the route has the specified
 `trip_headsign` value, then the route matches.  Here is the full list of supported multi-value property matches:
 
-```
+```json
 {"op":..., "match":{"file":"agency.txt", "any(routes.X)":"Y"}}
 {"op":..., "match":{"file":"routes.txt", "any(trips.X)":"Y"}}
 {"op":..., "match":{"file":"trips.txt", "any(stop_times.X)":"Y"}}
@@ -179,7 +179,7 @@ shape points in `shapes.txt` linked by a common `shape_id` value or `calendar.tx
 linked by a common `service_id` value.  You can use a special `collection `match clause to match against the entire
 collection.
 
-```
+```json
 {"op":..., "match":{"collection":"shape", "shape_id":"XYZ"}}
 {"op":..., "match":{"collection":"calendar", "service_id":"XYZ"}}
 ```
@@ -194,7 +194,7 @@ short-hand is easier than writing the equivalent expression using references to 
 
 Create and add a new entity to the feed.
 
-```
+```json
 {"op":"add","obj":{"file":"agency.txt", "agency_id":"ST", "agency_name":"Sound Transit",
 "agency_url":"http://www.soundtransit.org", "agency_timezone":"America/Los_Angeles"}}
 ```
@@ -203,7 +203,7 @@ Create and add a new entity to the feed.
 
 You can update arbitrary fields of a GTFS entity.
 
-```
+```json
 {"op":"update", "match":{"file":"routes.txt", "route_short_name":"574"}, "update":{"agency_id":"ST"}}
 ```
 
@@ -212,7 +212,7 @@ special update operations:
 
 #### Find/Replace
 
-```
+```json
 {"op":"update", "match":{"file":"trips.txt"}, "update":{"trip_short_name":"s/North/N/"}}
 ```
 
@@ -220,7 +220,7 @@ By using `s/.../.../` syntax in the update value, the upda```te will perform
 a find-replace operation on the specified property value.  Consider the
 following example:
 
-```
+```json
 {"op":"update", "match":{"file":"trips.txt"}, "update":{"trip_short_name":"s/North/N/"}}
 ```
 
@@ -233,7 +233,7 @@ treated as a compound Java bean properties path expression.  This path
 expression will be evaluated against the target entity to produce the update
 value.  Consider the following example:
 
-```
+```json
 {"op":"update", "match":{"file":"trips.txt"}, "update":{"trip_short_name":"path(route.longName)"}}
 ```
 
@@ -249,7 +249,7 @@ by the retained entity will be retained as well.  Unreferenced entities will be 
 
 In the following example, only route B15 will be retained, along with all the stops, trips, stop times, shapes, and agencies linked to directly by that route.
 
-```
+```json
 {"op":"retain", "match":{"file":"routes.txt", "route_short_name":"B15"}}
 ```
 
@@ -262,7 +262,7 @@ suddenly see other routes included because they are linked by block_id.
 You can disable this feature by specifying `retainBlocks: false` in the JSON transformer snippet.  Here is an
 example:
 
-```
+```json
 {"op":"retain","match":{"file":"routes.txt", "route_short_name":"B15"}, "retainBlocks":false}
 ```
 
@@ -270,7 +270,7 @@ example:
 
 You can remove a specific entity from a feed.
 
-```
+```json
 {"op":"remove", "match":{"file":"stops.txt", "stop_name":"Stop Name"}}
 ```
 
@@ -297,7 +297,7 @@ This strategy ensures that the GTFS output retains only the entities directly or
 
   * **polygon**: a required argument, which accepts the polygon in WKT format using the WGS84 coordinate system (SRID: 4326). This polygon defines the area of interest for filtering.
 
-```
+```json
 {"op":"transform","class":"org.onebusaway.gtfs_transformer.impl.RetainUpFromPolygon","polygon":"POLYGON ((-123.0 37.0, -123.0 38.0, -122.0 38.0, -122.0 37.0, -123.0 37.0))"}
 ```
 
@@ -313,7 +313,7 @@ Only valid stop_times within the polygon are retained, maintaining the integrity
 
   * **polygon**: a required argument, which accepts the polygon in WKT format using the WGS84 coordinate system (SRID: 4326). This polygon defines the area of interest for filtering.
 
-```
+```json
 {"op":"transform","class":"org.onebusaway.gtfs_transformer.impl.TrimTripFromPolygon","polygon":"POLYGON ((-123.0 37.0, -123.0 38.0, -122.0 38.0, -122.0 37.0, -123.0 37.0))"}
 ```
 
@@ -321,20 +321,20 @@ Only valid stop_times within the polygon are retained, maintaining the integrity
 
 You can remove stop times from the beginning or end of a trip using the "trim_trip" operation.  Example:
 
-```
+```json
 {"op":"trim_trip", "match":{"file":"trips.txt", "route_id":"R10"}, "from_stop_id":"138S"}
 ```
 
 For any trip belonging to the specified route and passing through the specified stop, all stop times from the specified
 stop onward will be removed from the trip.  You can also remove stop times from the beginning of the trip as well:
 
-```
+```json
 {"op":"trim_trip", "match":{"file":"trips.txt", "route_id":"R10"}, "to_stop_id":"138S"}
 ```
 
 Or both:
 
-```
+```json
 {"op":"trim_trip", "match":{"file":"trips.txt", "route_id":"R10"}, "to_stop_id":"125S", "from_stop_id":"138S"}
 ```
 
@@ -342,7 +342,7 @@ Or both:
 
 You can generate stop time entries for a trip.  Example:
 
-```
+```json
 {"op":"stop_times_factory", "trip_id":"TRIP01", "start_time":"06:00:00", "end_time":"06:20:00", "stop_ids":["S01", "S02", "S03"]}
 ```
 
@@ -357,7 +357,7 @@ Sometimes you need to extend the service dates in a GTFS feed, perhaps in order 
 the feed by hand can be a tedious task, especially when the feed uses a complex combination of `calendar.txt` and `calendar_dates.txt`
 entries.  Fortunately, the GTFS tranformer tool supports a `calendar_extension` operation that can help simplify the work.  Example:
 
-```
+```json
 {"op":"calendar_extension", "end_date":"20130331"}
 ```
 
@@ -377,7 +377,7 @@ and a second calendar active from August 1 to September 31.  If it's the last we
 you typically only mean to extend the second service calendar.  You can control this inactive calendar cutoff with an optional
 argument:
 
-```
+```json
 {"op":"calendar_extension", "end_date":"20130331", "inactive_calendar_cutoff":"20121031"}
 ```
 
@@ -397,13 +397,13 @@ With the remove_today attribute added to the JSON transformer snippet, users can
 
   * If remove_today is set to true, the transformer will remove entries for the current date.
 
-```
+```json
   {"op":"transform", "class":"org.onebusaway.gtfs_transformer.impl.RemoveOldCalendarStatements", "remove_today":true}
 ```
 
   * If remove_today is set to false or not specified, the transformer will retain the calendar entries for the current date.
 
-```
+```json
 {"op":"transform", "class":"org.onebusaway.gtfs_transformer.impl.RemoveOldCalendarStatements", "remove_today":false}
 ```
 
@@ -411,7 +411,7 @@ Additionally, after truncating the calendar entries, it is recommended to use a 
 
 Without this retain operation, the `trips.txt` file will contain trips with non-existent calendar dates, leading to invalid data.
 
-```
+```json
 {"op":"transform", "class":"org.onebusaway.gtfs_transformer.impl.RemoveOldCalendarStatements", "remove_today":false}
 {"op":"retain", "match":{"file":"calendar_dates.txt"}, "retainBlocks":false}
 ```
@@ -421,7 +421,7 @@ Without this retain operation, the `trips.txt` file will contain trips with non-
 Finds GTFS service_ids that have the exact same set of active days and consolidates each set of duplicated
 ids to a single service_id entry.
 
-```
+```json
 {"op":"deduplicate_service_ids"}
 ```
 
@@ -446,13 +446,13 @@ Example :
 
 Truncate calendar and calendar dates to the next 21 days:
 
-```
+```json
 {"op":"transform", "class":"org.onebusaway.gtfs_transformer.impl.TruncateNewCalendarStatements","calendar_field":6,"calendar_amount":21}
 ```
 
 Truncate entries to the next 3 months:
 
-```
+```json
 {"op":"transform", "class":"org.onebusaway.gtfs_transformer.impl.TruncateNewCalendarStatements","calendar_field":2,"calendar_amount":3}
 ```
 
@@ -460,7 +460,7 @@ Additionally, after truncating the calendar entries, it is recommended to use a 
 
 Without this retain operation, the `trips.txt` file will contain trips with non-existent calendar dates, leading to invalid data.
 
-```
+```json
 {"op":"transform", "class":"org.onebusaway.gtfs_transformer.impl.TruncateNewCalendarStatements","calendar_field":6,"calendar_amount":21}
 {"op":"retain", "match":{"file":"calendar_dates.txt"}, "retainBlocks":false}
 ```
@@ -475,7 +475,7 @@ as trips and stop times are duplicated.
 We provide a simple transformer that can attempt to detect these duplicate trips, remove them, and simplify the underlying
 calendar entries to match.  To run it, apply the following transform:
 
-```
+```json
 {"op":"calendar_simplification"}
 ```
 
@@ -514,7 +514,7 @@ such that the resulting schedule is semantically the same.
 
 To run it, apply the following transform:
 
-```
+```json
 {"op":"shift_negative_stop_times"}
 ```
 
@@ -532,13 +532,13 @@ _A note on negative stop times:_ When writing negative stop times, the negative 
 
   To remove them, apply the following transform:
 
-```
+```json
 {"op":"remove_non_revenue_stops"}
 ```
 
   Terminals (the first and last stop_time of a trip) can be excluded from removal with the following transform:
 
-```
+```json
 {"op":"remove_non_revenue_stops_excluding_terminals"}}
 ```
 
@@ -546,7 +546,7 @@ _A note on negative stop times:_ When writing negative stop times, the negative 
 
   Certain feeds contain unhelpful or incorrect trip_headsign. They can be replaced with the last stop's stop_name.
 
-```
+```json
 {"op":"last_stop_to_headsign"}
 ```
 
@@ -555,7 +555,7 @@ _A note on negative stop times:_ When writing negative stop times, the negative 
 We also allow you to specify arbitrary transformations as well.  Here, you specify your transformation class and we will
 automatically instantiate it for use in the transform pipeline.
 
-```
+```json
 {"op":"transform", "class":"some.class.implementing.GtfsTransformStrategy"}
 ```
 
@@ -563,7 +563,7 @@ We additionally provide a mechanism for setting additional properties of the tra
 specified in the JSON snippet, we will attempt to set that Java bean property value on the instantiated transformation object.
 See for example:
 
-```
+```json
 {"op":"transform", "class":"org.onebusaway.gtfs_transformer.updates.ShapeTransformStrategy", "shape_id":"6010031", \
 "shape":"wjb~G|abmVpAz]v_@@?wNE_GDaFs@?@dFX`GGjN__@A"}
 ```
@@ -578,7 +578,7 @@ Additional Examples
 We can apply a modification that retains certain GTFS entities and all other entities required directly or indirectly by
 those entities.  For example, create a file with the following contents (call it modifications.txt, as an example):
 
-```
+```json
 {"op":"retain", "match":{"file":"routes.txt", "route_short_name":"B15"}}
 {"op":"retain", "match":{"file":"routes.txt", "route_short_name":"B62"}}
 {"op":"retain", "match":{"file":"routes.txt", "route_short_name":"B63"}}
@@ -589,7 +589,7 @@ those entities.  For example, create a file with the following contents (call it
 
 Then run:
 
-```
+```bash
 java -jar onebusaway-gtfs-transformer-cli.jar --transform=modifications.txt source-gtfs.zip target-gtfs.zip
 ```
 
@@ -601,7 +601,7 @@ to support those routes.
 Consider an existing feed with a number of routes and stops.  We can add an entirely new route, with trips and stop-times
 and frequency-based service, using the transform.  This can be handy to add temporary service to an existing feed.
 
-```
+```json
 {"op":"add", "obj":{"file":"routes.txt", "route_id":"r0", "route_long_name":"Temporary Shuttle", "route_type":3}}
 
 {"op":"add", "obj":{"file":"calendar.txt", "service_id":"WEEKDAY", "start_date":"20120601", "end_date":"20130630", "monday":1, "tuesday":1, "wednesday":1, "thursday":1, "friday":1}}
@@ -628,7 +628,7 @@ This section of the document describes how to reduce a large GTFS to a smaller a
 
 RetainUpFromPolygon and TrimTripFromPolygon together will clip the GTFS data to a small area and allow some Origin/Destination transit to nearby cities.
 
-```
+```json
 {"op":"transform", "class":"org.onebusaway.gtfs_transformer.impl.RemoveOldCalendarStatements"}
 {"op":"transform", "class":"org.onebusaway.gtfs_transformer.impl.TruncateNewCalendarStatements","calendar_field":6,"calendar_amount":21}
 {"op":"retain", "match":{"file":"calendar_dates.txt"}, "retainBlocks":false}

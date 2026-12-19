@@ -24,7 +24,7 @@ You'll need a Java 17 runtime installed to run the client.
 
 To run the application:
 
-```
+```bash
 java -jar onebusaway-gtfs-merge-cli.jar [--args] input_gtfs_path_a input_gtfs_path_b ... output_gtfs_path
 ```
 
