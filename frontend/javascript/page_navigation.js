@@ -73,14 +73,21 @@ function setupSidebarItems(sidebarItems) {
     });
   }
 
-  // Fire as a heading starts and finishes crossing the line.
+  // Fire as an element starts and finishes crossing the line.
   const observer = new IntersectionObserver(updateHighlight, {
     rootMargin: `-${CURRENT_HEADING_LINE}px 0px 0px 0px`,
     threshold: [0, 1]
   });
 
-  headings.forEach(function (heading) {
-    observer.observe(heading);
+  // Watch the content around the headings too. A scrollbar jump can move a
+  // heading past the line without it ever coming into view.
+  const containers = new Set(headings.map(function (heading) {
+    return heading.parentElement;
+  }));
+  containers.forEach(function (container) {
+    Array.from(container.children).forEach(function (element) {
+      observer.observe(element);
+    });
   });
 
   // The footer ends the page, so it is only fully in view at the very end.
