@@ -1,0 +1,5 @@
+.git
+.bundle
+.bridgetown-cache
+node_modules
+output
