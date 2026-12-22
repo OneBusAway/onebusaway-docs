@@ -1,6 +1,15 @@
 <footer class="mx-auto w-full max-w-2xl space-y-10 pb-12 lg:pb-24 lg:max-w-5xl">
   <div class="flex flex-col items-center justify-between gap-5 border-t border-zinc-900/5 pt-8 sm:flex-row dark:border-white/5">
-    <p class="text-xs text-zinc-600 dark:text-zinc-100">&copy; Open Transit Software Foundation.</p>
+    <div class="flex flex-col items-center gap-2 sm:items-start">
+      <% issue_query = "title=#{ERB::Util.url_encode("Feedback: #{resource.data.title}")}&body=#{ERB::Util.url_encode("Page: #{resource.absolute_url}\n\n")}" %>
+      <a class="flex items-center gap-1 text-xs font-medium text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-100 dark:hover:text-zinc-50" target="_blank" rel="noopener noreferrer" href="https://github.com/OneBusAway/onebusaway-docs/issues/new?<%= issue_query %>" title="Report an issue with this page on GitHub">
+        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5" />
+        </svg>
+        Report an issue
+      </a>
+      <p class="text-xs text-zinc-600 dark:text-zinc-100">&copy; Open Transit Software Foundation.</p>
+    </div>
     <div class="flex gap-4">
       <a class="group" target="_blank" href="https://www.github.com/onebusaway" title="Follow us on GitHub">
         <svg viewBox="0 0 20 20" aria-hidden="true" class="h-5 w-5 fill-zinc-700 dark:fill-zinc-200 transition group-hover:fill-zinc-900 dark:group-hover:fill-zinc-50">
