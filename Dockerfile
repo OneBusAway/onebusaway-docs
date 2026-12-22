@@ -17,4 +17,4 @@ RUN yarn install --frozen-lockfile
 COPY . .
 
 EXPOSE 4000
-CMD ["bin/bridgetown", "start", "--bind", "tcp://0.0.0.0:4000"]
+CMD ["ruby", "bin/bridgetown", "start", "--bind", "tcp://0.0.0.0:4000"]

@@ -28,7 +28,7 @@ From the root of the project, run the command `bin/update_javadocs` to see a lis
 
 If you have [Docker](https://docs.docker.com/get-docker/) installed, you can run the site without installing Ruby, Node.js or Yarn.
 
-1. Fork and clone the repository, then go to the project directory.
+1. Fork and clone the repository, then go to the project directory. On Windows, clone it inside WSL (for example in your WSL home directory), not under `/mnt/c`. Otherwise the site does not reload when you change a file.
 2. Start the site:
 
     ```sh
@@ -43,10 +43,10 @@ Press `Ctrl+C` to stop the site. If you change `Gemfile` or `package.json`, rebu
 docker compose up --build --renew-anon-volumes
 ```
 
-On Linux, the container creates some build files as the `root` user. Before you run the site without Docker, remove them:
+On Linux, the container creates some files as the `root` user. Before you run the site without Docker, make your user the owner again:
 
 ```sh
-sudo rm -rf output .bridgetown-cache frontend/styles/jit-refresh.css
+sudo chown -R "$(id -u):$(id -g)" output .bridgetown-cache frontend/styles/jit-refresh.css node_modules
 ```
 
 To set up the project without Docker, follow the steps below.
