@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    ports:
+      - "4000:4000"
+    volumes:
+      - .:/app
+      # Use the packages installed in the image, not the host's node_modules,
+      # which may be built for another platform (for example macOS).
+      - /app/node_modules

@@ -1,0 +1,6 @@
+.git
+.bundle
+.env
+.bridgetown-cache
+node_modules
+output
